@@ -163,8 +163,52 @@ public class MainActivity : Activity
         }
 
         awaitingSave = state?.GetBoolean("awaitingSave", false) ?? false;
+
+        _ = CheckForUpdatesAsync();
     }
 
+    async Task CheckForUpdatesAsync()
+    {
+        try
+        {
+            var packageInfo = PackageManager?.GetPackageInfo(
+                PackageName!,
+                (global::Android.Content.PM.PackageInfoFlags)0);
+
+            string currentVersion = packageInfo?.VersionName ?? "1.1.0";
+            var checker = new UpdateCheckService();
+            var update = await checker.CheckForUpdateAsync(currentVersion);
+
+            if (update == null || IsFinishing || IsDestroyed)
+                return;
+
+            RunOnUiThread(() =>
+            {
+                if (IsFinishing || IsDestroyed) return;
+
+                string notes = string.IsNullOrWhiteSpace(update.ReleaseNotes)
+                    ? "Bug fixes and improvements."
+                    : update.ReleaseNotes.Trim();
+
+                if (notes.Length > 1200) notes = notes[..1200] + "...";
+
+                new AlertDialog.Builder(this)
+                    .SetTitle($"fileDen {update.Version} is available")
+                    .SetMessage($"A newer version is available.\n\n{notes}\n\nDownload from GitHub. Android will ask you to approve installation.")
+                    .SetNegativeButton("Later", (_, _) => { })
+                    .SetPositiveButton("Download APK", (_, _) =>
+                    {
+                        var intent = new Intent(Intent.ActionView, AndroidUri.Parse(update.DownloadUrl));
+                        StartActivity(intent);
+                    })
+                    .Show();
+            });
+        }
+        catch (Exception ex)
+        {
+            global::Android.Util.Log.Warn("fileDenUpdate", ex.Message);
+        }
+    }
     protected override void OnSaveInstanceState(Bundle outState)
     {
         base.OnSaveInstanceState(outState);
@@ -846,6 +890,9 @@ public class MainActivity : Activity
         base.OnDestroy();
     }
 }
+
+
+
 
 
 
