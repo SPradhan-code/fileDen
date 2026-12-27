@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#14141F"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="◉ Filee"
+            android:textSize="36sp"
+            android:textStyle="bold"
+            android:textColor="#C4B5FD" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Universal file converter"
+            android:textSize="16sp"
+            android:textColor="#AAB3C5"
+            android:layout_marginBottom="20dp" />
+
+        <Button
+            android:id="@+id/selectFileButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:text="＋ Select files"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#7056B5" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Selected files"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="20dp" />
+
+        <TextView
+            android:id="@+id/selectedFileText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No file selected"
+            android:textSize="16sp"
+            android:textColor="#AAB3C5"
+            android:background="#222231"
+            android:padding="16dp"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/toolsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Conversion tools"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp" />
+
+        <FrameLayout
+            android:id="@+id/wheelContainer"
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/selectedToolText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select files to see available tools."
+            android:textSize="16sp"
+            android:textColor="#C4B5FD"
+            android:gravity="center"
+            android:layout_marginTop="12dp" />
+
+        <LinearLayout
+            android:id="@+id/qualityPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                android:id="@+id/qualityText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Image quality: 80%"
+                android:textColor="#C4B5FD" />
+
+            <SeekBar
+                android:id="@+id/qualitySeekBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="80"
+                android:progressTint="#A38AE8"
+                android:thumbTint="#C4B5FD" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/convertButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="Convert and Save"
+            android:enabled="false"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#7056B5"
+            android:layout_marginTop="20dp" />
+
+        <LinearLayout
+            android:id="@+id/progressPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                android:id="@+id/progressText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Preparing conversion..."
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <ProgressBar
+                android:id="@+id/conversionProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="#A38AE8"
+                android:layout_marginTop="8dp" />
+
+            <Button
+                android:id="@+id/cancelButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Cancel conversion"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#9F354D"
+                android:layout_marginTop="12dp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ready"
+            android:textColor="#C4B5FD"
+            android:textSize="15sp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp" />
+
+    </LinearLayout>
+</ScrollView>
