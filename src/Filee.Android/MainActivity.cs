@@ -5,6 +5,8 @@ using Android.Provider;
 using Android.Views;
 using Android.Widget;
 using Filee.Android.Services;
+using Filee.Android.Models;
+using Stopwatch = System.Diagnostics.Stopwatch;
 using System.IO.Compression;
 using AndroidUri = Android.Net.Uri;
 
@@ -34,13 +36,32 @@ public class MainActivity : Activity
     bool destroyed;
     CancellationTokenSource? cancellation;
 
-    record BatchResult(int Succeeded, List<string> Errors);
+    record BatchResult(
+        int Succeeded,
+        List<string> Errors,
+        string OutputPath,
+        string OutputName,
+        long OutputSizeBytes,
+        string? ExportError);
+
+    HistoryDatabaseService? historyDatabase;
+    HistoryFileService? historyFiles;
 
     protected override void OnCreate(Bundle? state)
     {
         base.OnCreate(state);
 
         SetContentView(Resource.Layout.activity_main);
+
+        string privateDirectory = FilesDir?.AbsolutePath
+            ?? throw new IOException("App storage is unavailable.");
+
+        historyDatabase = new HistoryDatabaseService(
+            Path.Combine(privateDirectory, "conversion-history.db"),
+            Path.Combine(privateDirectory, "history-outputs"));
+
+        historyFiles = new HistoryFileService(
+            Path.Combine(privateDirectory, "history-outputs"));
 
         fileText = FindViewById<TextView>(Resource.Id.selectedFileText);
         toolText = FindViewById<TextView>(Resource.Id.selectedToolText);
@@ -63,6 +84,21 @@ public class MainActivity : Activity
             wheel, new FrameLayout.LayoutParams(-1, -1));
 
         wheel.ToolSelected += SelectTool;
+
+        var historyButton = FindViewById<Button>(Resource.Id.historyButton);
+
+        if (historyButton != null)
+        {
+            historyButton.Click += (_, _) =>
+            {
+                if (!busy && !awaitingSave)
+                {
+                    StartActivity(
+                        new Intent(this, typeof(HistoryActivity)));
+                }
+            };
+        }
+
 
         if (pick != null)
             pick.Click += (_, _) => PickFiles();
@@ -383,6 +419,7 @@ public class MainActivity : Activity
 
         var cts = cancellation;
         var token = cts.Token;
+        var stopwatch = Stopwatch.StartNew();
 
         var uris = inputUris.ToArray();
         var names = fileNames.ToArray();
@@ -399,9 +436,37 @@ public class MainActivity : Activity
                     uris, names, tool, imageQuality,
                     destination, token));
 
+            stopwatch.Stop();
+
+            string statusValue = result.Errors.Count == 0
+                ? "Success"
+                : "Partial";
+
+            await SaveHistoryRecordAsync(new ConversionHistoryItem
+            {
+                InputName = string.Join(", ", names),
+                OutputName = result.OutputName,
+                Tool = tool,
+                InputFormat = string.Join(", ",
+                    names.Select(Path.GetExtension).Distinct()),
+                OutputFormat = Path.GetExtension(result.OutputName),
+                CreatedAtUtc = DateTimeOffset.UtcNow.ToString("O"),
+                Status = statusValue,
+                OutputPath = result.OutputPath,
+                OutputSizeBytes = result.OutputSizeBytes,
+                DurationMilliseconds = stopwatch.ElapsedMilliseconds,
+                ErrorMessage = BuildErrorMessage(
+                    result.Errors, result.ExportError),
+                SucceededCount = result.Succeeded,
+                FailedCount = result.Errors.Count
+            });
+
             string summary =
                 $"Completed: {result.Succeeded}/{names.Length}\n" +
                 $"Failed: {result.Errors.Count}";
+
+            if (result.ExportError != null)
+                summary += "\nExport issue: " + result.ExportError;
 
             if (result.Errors.Count > 0)
                 summary += "\n\n" + string.Join("\n", result.Errors);
@@ -412,19 +477,57 @@ public class MainActivity : Activity
 
                 Toast.MakeText(
                     this,
-                    result.Errors.Count == 0
-                        ? "Conversion saved successfully"
-                        : "Batch finished with errors",
+                    result.Errors.Count > 0
+                        ? "Batch finished with errors"
+                        : result.ExportError != null
+                            ? "Conversion completed; export unsuccessful. Available in History."
+                            : "Conversion saved successfully",
                     ToastLength.Long)?.Show();
             }
         }
         catch (System.OperationCanceledException)
         {
+            stopwatch.Stop();
+
+            await SaveHistoryRecordAsync(new ConversionHistoryItem
+            {
+                InputName = string.Join(", ", names),
+                OutputName = "",
+                Tool = tool,
+                InputFormat = string.Join(", ",
+                    names.Select(Path.GetExtension).Distinct()),
+                OutputFormat = "",
+                CreatedAtUtc = DateTimeOffset.UtcNow.ToString("O"),
+                Status = "Cancelled",
+                DurationMilliseconds = stopwatch.ElapsedMilliseconds,
+                ErrorMessage = "Conversion was cancelled.",
+                SucceededCount = 0,
+                FailedCount = names.Length
+            });
+
             if (!destroyed)
                 SetStatus("Conversion cancelled.");
         }
         catch (Exception ex)
         {
+            stopwatch.Stop();
+
+            await SaveHistoryRecordAsync(new ConversionHistoryItem
+            {
+                InputName = string.Join(", ", names),
+                OutputName = "",
+                Tool = tool,
+                InputFormat = string.Join(", ",
+                    names.Select(Path.GetExtension).Distinct()),
+                OutputFormat = "",
+                CreatedAtUtc = DateTimeOffset.UtcNow.ToString("O"),
+                Status = "Failed",
+                DurationMilliseconds = stopwatch.ElapsedMilliseconds,
+                ErrorMessage = ex.Message,
+                SucceededCount = 0,
+                FailedCount = names.Length
+            });
+
             if (!destroyed)
                 SetStatus("Conversion failed: " + ex.Message);
         }
@@ -439,6 +542,31 @@ public class MainActivity : Activity
         }
     }
 
+    static string BuildErrorMessage(
+        List<string> errors,
+        string? exportError)
+    {
+        var messages = new List<string>(errors);
+
+        if (!string.IsNullOrWhiteSpace(exportError))
+            messages.Add("Export: " + exportError);
+
+        return string.Join(System.Environment.NewLine, messages);
+    }
+
+    async Task SaveHistoryRecordAsync(ConversionHistoryItem item)
+    {
+        try
+        {
+            if (historyDatabase != null)
+                await historyDatabase.AddAsync(item);
+        }
+        catch (Exception ex)
+        {
+            if (!destroyed)
+                SetStatus("History could not be saved: " + ex.Message);
+        }
+    }
     BatchResult ProcessFiles(
         AndroidUri[] uris,
         string[] names,
@@ -558,19 +686,57 @@ public class MainActivity : Activity
                 throw new IOException(
                     "All conversions failed. " + string.Join("; ", errors));
 
-            Report(95, "Saving converted output...");
+            Report(95, "Saving private history copy...");
 
-            using (var input = File.OpenRead(finalPath))
-            using (var output = resolver.OpenOutputStream(destination)
-                ?? throw new IOException("Cannot write output"))
+            string outputName;
+
+            if (uris.Length > 1)
             {
+                outputName = "fileDen_Batch.zip";
+            }
+            else
+            {
+                outputName =
+                    Path.GetFileNameWithoutExtension(names[0]) +
+                    "_fileDen." + ext;
+            }
+
+            var fileService = historyFiles
+                ?? throw new IOException("History file service unavailable.");
+
+            string savedOutputPath =
+                fileService.SaveOutput(finalPath, outputName);
+
+            string? exportError = null;
+
+            try
+            {
+                using var input = File.OpenRead(savedOutputPath);
+                using var output = resolver.OpenOutputStream(destination)
+                    ?? throw new IOException("Cannot write output.");
+
                 CopyWithCancellation(input, output, token);
                 output.Flush();
+            }
+            catch (System.OperationCanceledException)
+            {
+                exportError =
+                    "Export was cancelled. The converted file remains available in History.";
+            }
+            catch (Exception ex)
+            {
+                exportError = ex.Message;
             }
 
             Report(100, "Conversion completed.");
 
-            return new BatchResult(succeeded, errors);
+            return new BatchResult(
+                succeeded,
+                errors,
+                savedOutputPath,
+                outputName,
+                new FileInfo(savedOutputPath).Length,
+                exportError);
         }
         finally
         {
@@ -680,5 +846,12 @@ public class MainActivity : Activity
         base.OnDestroy();
     }
 }
+
+
+
+
+
+
+
 
 

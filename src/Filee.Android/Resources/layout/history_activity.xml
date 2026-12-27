@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#14141F"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <Button
+            android:id="@+id/historyBackButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="← Back"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#39334F" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Conversion History"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="#C4B5FD"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your previous conversions are stored privately on this device."
+            android:textSize="14sp"
+            android:textColor="#AAB3C5"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="18dp" />
+
+        <EditText
+            android:id="@+id/historySearch"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:hint="Search files or formats"
+            android:singleLine="true"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#AAB3C5"
+            android:backgroundTint="#A38AE8"
+            android:padding="10dp" />
+
+        <Spinner
+            android:id="@+id/historyFilter"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#A38AE8" />
+
+        <TextView
+            android:id="@+id/historyCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0 conversions"
+            android:textColor="#AAB3C5"
+            android:textSize="14sp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:id="@+id/historyEmptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No conversion history yet."
+            android:textColor="#AAB3C5"
+            android:textSize="16sp"
+            android:gravity="center"
+            android:padding="28dp"
+            android:visibility="visible" />
+
+        <LinearLayout
+            android:id="@+id/historyList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/historyClearButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Clear All History"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#9F354D"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp" />
+
+    </LinearLayout>
+</ScrollView>
