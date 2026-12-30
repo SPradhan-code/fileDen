@@ -1,3 +1,4 @@
+using Android.App;
 using Android.Graphics;
 using Android.Graphics.Pdf;
 using Android.OS;
@@ -16,8 +17,10 @@ public static class ConversionRegistry
     public static string[] Tools(string name) => Ext(name) switch {
         ".jpg" or ".jpeg" or ".png" or ".webp" => new[]{"JPG", "PNG", "WEBP", "PDF"},
         ".pdf" => new[]{"PNG ZIP", "JPG ZIP"},
-        ".docx" or ".pptx" => new[]{"TXT", "TEXT PDF"},
-        ".xlsx" => new[]{"CSV", "JSON"},
+        ".docx" or ".pptx" => new[]{"TXT", "TEXT PDF", "PDF"},
+        ".doc" or ".ppt" => new[]{"PDF"},
+        ".xlsx" => new[]{"CSV", "JSON", "PDF"},
+        ".xls" => new[]{"PDF"},
         ".csv" => new[]{"JSON"},
         ".json" => new[]{"CSV"},
         ".txt" => new[]{"PDF", "ZIP"},
@@ -32,9 +35,23 @@ public static class ConversionRegistry
         "TXT" or "LIST TXT" => ("txt", "text/plain"), "CSV" => ("csv", "text/csv"),
         "JSON" => ("json", "application/json"), _ => ("zip", "application/zip")
     };
-    public static void Convert(Stream input, Stream output, string name, string tool, int quality, string cache)
+    public static void Convert(
+        Stream input, Stream output, string name, string tool, int quality, string cache,
+        Activity? activity = null, bool excelSinglePageSheets = false,
+        CancellationToken cancellationToken = default)
     {
         if (!Tools(name).Contains(tool)) throw new InvalidOperationException("Unsupported conversion");
+
+        if (tool == "PDF" && LokOfficeConverter.IsOfficeDocument(name))
+        {
+            if (activity == null)
+                throw new InvalidOperationException("Android activity is required for Office PDF conversion.");
+
+            LokOfficeConverter.Convert(
+                activity, input, output, name, cache,
+                excelSinglePageSheets, cancellationToken);
+            return;
+        }
         if (tool == "ZIP") {
             using var zip = new ZipArchive(output, ZipArchiveMode.Create, true);
             using var entry = zip.CreateEntry(System.IO.Path.GetFileName(name)).Open();
