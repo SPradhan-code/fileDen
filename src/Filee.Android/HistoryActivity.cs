@@ -82,7 +82,8 @@ public class HistoryActivity : Activity
 
         var adapter = new ArrayAdapter<string>(
             this,
-            global::Android.Resource.Layout.SimpleSpinnerItem,
+            Resource.Layout.fileden_spinner_item,
+            Resource.Id.filedenSpinnerText,
             new List<string>
             {
                 "All history",
@@ -91,7 +92,7 @@ public class HistoryActivity : Activity
             });
 
         adapter.SetDropDownViewResource(
-            global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
+            Resource.Layout.fileden_spinner_dropdown_item);
 
         filterSpinner.Adapter = adapter;
 
@@ -168,16 +169,17 @@ public class HistoryActivity : Activity
             Orientation = Orientation.Vertical
         };
 
-        card.SetPadding(16, 16, 16, 16);
-        card.SetBackgroundColor(
-            global::Android.Graphics.Color.Rgb(34, 34, 49));
+        int padH = (int)(16 * (Resources?.DisplayMetrics?.Density ?? 2f));
+        int padV = (int)(14 * (Resources?.DisplayMetrics?.Density ?? 2f));
+        card.SetPadding(padH, padV, padH, padV);
+        card.SetBackgroundResource(Resource.Drawable.bg_card);
 
         var title = new TextView(this)
         {
             Text = string.IsNullOrWhiteSpace(item.InputName)
                 ? item.OutputName
                 : item.InputName,
-            TextSize = 17,
+            TextSize = 16,
             Typeface = global::Android.Graphics.Typeface.DefaultBold
         };
 
@@ -193,7 +195,8 @@ public class HistoryActivity : Activity
         };
 
         details.SetTextColor(
-            global::Android.Graphics.Color.Rgb(196, 181, 253));
+            global::Android.Graphics.Color.Rgb(184, 184, 197));
+        details.SetPadding(0, (int)(4 * (Resources?.DisplayMetrics?.Density ?? 2f)), 0, (int)(6 * (Resources?.DisplayMetrics?.Density ?? 2f)));
 
         card.AddView(title);
         card.AddView(details);
@@ -244,7 +247,8 @@ public class HistoryActivity : Activity
         deleteRow.AddView(CreateActionButton(
             "Delete history",
             () => ConfirmDelete(item),
-            global::Android.Graphics.Color.Rgb(159, 53, 77)));
+            global::Android.Graphics.Color.Rgb(169, 0, 22),
+            isDanger: true));
 
         card.AddView(deleteRow);
 
@@ -252,7 +256,7 @@ public class HistoryActivity : Activity
             ViewGroup.LayoutParams.MatchParent,
             ViewGroup.LayoutParams.WrapContent);
 
-        parameters.BottomMargin = 16;
+        parameters.BottomMargin = (int)(12 * (Resources?.DisplayMetrics?.Density ?? 2f));
 
         historyList.AddView(card, parameters);
     }
@@ -260,7 +264,8 @@ public class HistoryActivity : Activity
     Button CreateActionButton(
         string text,
         Action action,
-        global::Android.Graphics.Color? background = null)
+        global::Android.Graphics.Color? background = null,
+        bool isDanger = false)
     {
         var button = new Button(this)
         {
@@ -269,18 +274,20 @@ public class HistoryActivity : Activity
         };
 
         button.SetAllCaps(false);
-        button.SetTextColor(global::Android.Graphics.Color.White);
+        button.SetTextColor(isDanger
+            ? global::Android.Graphics.Color.Rgb(255, 90, 87)
+            : global::Android.Graphics.Color.White);
 
-        button.SetBackgroundColor(
-            background ??
-            global::Android.Graphics.Color.Rgb(75, 65, 105));
+        button.SetBackgroundResource(isDanger
+            ? Resource.Drawable.bg_btn_danger_small
+            : Resource.Drawable.bg_btn_action_small);
 
         var parameters = new LinearLayout.LayoutParams(
             0,
             ViewGroup.LayoutParams.WrapContent,
             1f);
 
-        parameters.SetMargins(3, 8, 3, 4);
+        parameters.SetMargins(4, 8, 4, 2);
         button.LayoutParameters = parameters;
 
         button.Click += (_, _) => action();

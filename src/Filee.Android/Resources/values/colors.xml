@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_primary">#101014</color>
+    <color name="bg_top_glow">#1F1014</color>
+    <color name="surface_card">#1A1A22</color>
+    <color name="surface_card_elevated">#22222D</color>
+    <color name="surface_input">#15151C</color>
+    <color name="surface_wheel">#15151C</color>
+    <color name="accent_primary">#E53935</color>
+    <color name="accent_deep">#A90016</color>
+    <color name="accent_bright">#FF5A57</color>
+    <color name="accent_soft">#2E1317</color>
+    <color name="border_subtle">#2A2A36</color>
+    <color name="border_strong">#3A3A4A</color>
+    <color name="border_accent">#7A1D24</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B8B8C5</color>
+    <color name="text_muted">#7E7E8F</color>
+</resources>
