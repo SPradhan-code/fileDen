@@ -57,10 +57,17 @@ public class ConversionWheelView : View
             cx - inner, cy - inner,
             cx + inner, cy + inner);
 
+        // Outer subtle ambient ring
+        paint.SetStyle(Paint.Style.Stroke);
+        paint.StrokeWidth = 2f;
+        paint.Color = Color.ParseColor("#2B2B38");
+        canvas.DrawCircle(cx, cy, outer + 4f, paint);
+
         for (int i = 0; i < tools.Length; i++)
         {
             float start = -90f + i * step + gap / 2;
             float sweep = step - gap;
+            bool isSelected = i == selectedIndex;
 
             using var path =
                 new global::Android.Graphics.Path();
@@ -71,18 +78,28 @@ public class ConversionWheelView : View
 
             // Segment background
             paint.SetStyle(Paint.Style.Fill);
-
-            paint.Color = Color.ParseColor(
-                i == selectedIndex
-                    ? "#65529C"
-                    : "#363344");
-
-            canvas.DrawPath(path, paint);
+            if (isSelected)
+            {
+                using var shader = new RadialGradient(
+                    cx, cy, outer,
+                    Color.ParseColor("#A90016"),
+                    Color.ParseColor("#E53935"),
+                    Shader.TileMode.Clamp!);
+                paint.SetShader(shader);
+                canvas.DrawPath(path, paint);
+                paint.SetShader(null);
+            }
+            else
+            {
+                paint.SetShader(null);
+                paint.Color = Color.ParseColor("#21212B");
+                canvas.DrawPath(path, paint);
+            }
 
             // Segment border
             paint.SetStyle(Paint.Style.Stroke);
-            paint.StrokeWidth = 2f;
-            paint.Color = Color.ParseColor("#C4B5E4");
+            paint.StrokeWidth = isSelected ? 3f : 2f;
+            paint.Color = Color.ParseColor(isSelected ? "#FF6B66" : "#3A3A4A");
 
             canvas.DrawPath(path, paint);
 
@@ -96,9 +113,9 @@ public class ConversionWheelView : View
             float y = cy + radius * (float)Math.Sin(angle);
 
             paint.SetStyle(Paint.Style.Fill);
-            paint.Color = Color.White;
+            paint.Color = isSelected ? Color.White : Color.ParseColor("#E4E4EE");
             paint.TextAlign = Paint.Align.Center;
-            paint.TextSize = outer * 0.12f;
+            paint.TextSize = outer * 0.115f;
             paint.FakeBoldText = true;
 
             float baseline = y -
@@ -108,15 +125,16 @@ public class ConversionWheelView : View
         }
 
         // Center background
+        paint.SetShader(null);
         paint.SetStyle(Paint.Style.Fill);
-        paint.Color = Color.ParseColor("#24212F");
+        paint.Color = Color.ParseColor("#13131A");
 
         canvas.DrawCircle(cx, cy, center, paint);
 
         // Center border
         paint.SetStyle(Paint.Style.Stroke);
-        paint.StrokeWidth = 3f;
-        paint.Color = Color.ParseColor("#C4B5E4");
+        paint.StrokeWidth = selectedIndex >= 0 ? 4f : 3f;
+        paint.Color = Color.ParseColor(selectedIndex >= 0 ? "#E53935" : "#444458");
 
         canvas.DrawCircle(cx, cy, center, paint);
 
@@ -147,8 +165,8 @@ public class ConversionWheelView : View
             paint);
 
         paint.FakeBoldText = false;
-        paint.Color = Color.ParseColor("#C4B5E4");
-        paint.TextSize = outer * 0.11f;
+        paint.Color = Color.ParseColor(selectedIndex >= 0 ? "#FF5A57" : "#B8B8C5");
+        paint.TextSize = outer * 0.105f;
 
         canvas.DrawText(
             "Selected",

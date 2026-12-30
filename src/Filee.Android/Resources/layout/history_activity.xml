@@ -3,68 +3,114 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#14141F"
+    android:background="@drawable/bg_screen_gradient"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="24dp">
 
-        <Button
-            android:id="@+id/historyBackButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="← Back"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#39334F" />
+        <!-- Header Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/historyBackButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:text="← Back"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:background="@drawable/bg_btn_secondary"
+                android:stateListAnimator="@null" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/fileden_brand_logo"
+                android:scaleType="fitCenter"
+                android:contentDescription="fileDen logo" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Conversion History"
-            android:textSize="28sp"
+            android:textSize="26sp"
             android:textStyle="bold"
-            android:textColor="#C4B5FD"
-            android:layout_marginTop="16dp" />
+            android:textColor="@color/text_primary"
+            android:layout_marginTop="18dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Your previous conversions are stored privately on this device."
-            android:textSize="14sp"
-            android:textColor="#AAB3C5"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="18dp" />
+            android:textSize="13sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp" />
 
-        <EditText
-            android:id="@+id/historySearch"
+        <!-- Search & Filter Card -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:hint="Search files or formats"
-            android:singleLine="true"
-            android:inputType="text"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAB3C5"
-            android:backgroundTint="#A38AE8"
-            android:padding="10dp" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card"
+            android:padding="14dp"
+            android:layout_marginBottom="14dp">
 
-        <Spinner
-            android:id="@+id/historyFilter"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#A38AE8" />
+            <EditText
+                android:id="@+id/historySearch"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:hint="Search files or formats"
+                android:singleLine="true"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted"
+                android:background="@drawable/bg_input"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp" />
+
+            <Spinner
+                android:id="@+id/historyFilter"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="10dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:popupBackground="#1A1A22"
+                android:background="@drawable/bg_input" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/historyCount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="0 conversions"
-            android:textColor="#AAB3C5"
-            android:textSize="14sp"
-            android:layout_marginTop="16dp"
+            android:textColor="@color/accent_bright"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.06"
+            android:layout_marginTop="4dp"
             android:layout_marginBottom="10dp" />
 
         <TextView
@@ -72,9 +118,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="No conversion history yet."
-            android:textColor="#AAB3C5"
-            android:textSize="16sp"
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp"
             android:gravity="center"
+            android:background="@drawable/bg_card"
             android:padding="28dp"
             android:visibility="visible" />
 
@@ -87,12 +134,16 @@
         <Button
             android:id="@+id/historyClearButton"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
+            android:layout_height="52dp"
             android:text="Clear All History"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#9F354D"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="20dp" />
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/accent_bright"
+            android:background="@drawable/bg_btn_danger"
+            android:stateListAnimator="@null"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="16dp" />
 
     </LinearLayout>
 </ScrollView>
