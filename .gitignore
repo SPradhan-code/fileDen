@@ -10,3 +10,18 @@
 /signing/
 *.jks
 *.keystore
+
+# fileDen Android build and signing exclusions
+**/bin/
+**/obj/
+**/.vs/
+**/.gradle/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.user
+*.suo
+*.log
+/signing/

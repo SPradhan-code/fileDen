@@ -6,14 +6,24 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationId>com.spradhan.fileden</ApplicationId>
-    <ApplicationVersion>3</ApplicationVersion>
-    <ApplicationDisplayVersion>1.1.1</ApplicationDisplayVersion>
-    <TrimMode>full</TrimMode>
+    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
-  </PropertyGroup>
+    <!-- Keep JNI bridge entry points and Java interop wrappers from being trimmed. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- LibreOfficeKit reads these runtime assets directly through Android AssetManager. -->
+    <AndroidStoreUncompressedFileExtensions>.rdb;.xcd;.ttf;.so;.cfg</AndroidStoreUncompressedFileExtensions>
+  <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="sqlite-net-pcl" />
     <PackageReference Include="Xamarin.AndroidX.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidJavaSource Include="Java\**\*.java" />
+    <AndroidAsset Include="Assets\**\*" Exclude="Assets\**\._*;Assets\**\.DS_Store" />
   </ItemGroup>
 </Project>
 

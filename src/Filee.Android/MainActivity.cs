@@ -24,10 +24,13 @@ public class MainActivity : Activity
     ConversionWheelView? wheel;
     TextView? fileText, toolText, status, qualityText, progressText;
     FrameLayout? wheelContainer;
-    LinearLayout? qualityPanel, progressPanel;
+    LinearLayout? qualityPanel, progressPanel, excelLayoutPanel;
     Button? convert, pick, cancel;
     ProgressBar? progressBar;
     SeekBar? seek;
+    Spinner? excelLayoutSpinner;
+    ImageView? developerGithubIcon;
+    TextView? developerName;
 
     string selected = "";
     int quality = 80;
@@ -68,6 +71,41 @@ public class MainActivity : Activity
         status = FindViewById<TextView>(Resource.Id.statusText);
         qualityText = FindViewById<TextView>(Resource.Id.qualityText);
         qualityPanel = FindViewById<LinearLayout>(Resource.Id.qualityPanel);
+        excelLayoutPanel = FindViewById<LinearLayout>(Resource.Id.excelLayoutPanel);
+        excelLayoutSpinner = FindViewById<Spinner>(Resource.Id.excelLayoutSpinner);
+        developerGithubIcon = FindViewById<ImageView>(Resource.Id.developerGithubIcon);
+        developerName = FindViewById<TextView>(Resource.Id.developerName);
+
+        if (excelLayoutSpinner != null)
+        {
+            var excelLayoutAdapter = new ArrayAdapter<string>(
+                this,
+                Resource.Layout.fileden_spinner_item,
+                Resource.Id.filedenSpinnerText,
+                new[] { "Original pagination", "One page per worksheet" });
+            excelLayoutAdapter.SetDropDownViewResource(
+                Resource.Layout.fileden_spinner_dropdown_item);
+            excelLayoutSpinner.Adapter = excelLayoutAdapter;
+            excelLayoutSpinner.SetSelection(0);
+        }
+
+        if (developerGithubIcon != null)
+        {
+            developerGithubIcon.Click += (_, _) =>
+            {
+                try
+                {
+                    StartActivity(new Intent(
+                        Intent.ActionView,
+                        AndroidUri.Parse("https://github.com/SPradhan-code")));
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("Cannot open developer GitHub profile: " + ex.Message);
+                }
+            };
+        }
+
         wheelContainer = FindViewById<FrameLayout>(Resource.Id.wheelContainer);
         convert = FindViewById<Button>(Resource.Id.convertButton);
         pick = FindViewById<Button>(Resource.Id.selectFileButton);
@@ -119,7 +157,7 @@ public class MainActivity : Activity
                 cancellation.Cancel();
                 cancel.Enabled = false;
 
-                SetStatus("Cancelling conversion...");
+                SetStatus("Cancellation requested. Finishing the current operation safely...");
             };
         }
 
@@ -160,6 +198,9 @@ public class MainActivity : Activity
 
             if (qualityText != null)
                 qualityText.Text = $"Image quality: {quality}%";
+
+            excelLayoutSpinner?.SetSelection(
+                Math.Clamp(state?.GetInt("excelLayout", 0) ?? 0, 0, 1));
         }
 
         awaitingSave = state?.GetBoolean("awaitingSave", false) ?? false;
@@ -219,6 +260,7 @@ public class MainActivity : Activity
         outState.PutStringArray("names", fileNames.ToArray());
         outState.PutString("format", selected);
         outState.PutInt("quality", quality);
+        outState.PutInt("excelLayout", excelLayoutSpinner?.SelectedItemPosition ?? 0);
         outState.PutBoolean("awaitingSave", awaitingSave);
     }
 
@@ -379,6 +421,12 @@ public class MainActivity : Activity
         if (qualityPanel != null)
             qualityPanel.Visibility = ViewStates.Gone;
 
+        if (excelLayoutPanel != null)
+            excelLayoutPanel.Visibility = ViewStates.Gone;
+
+        if (excelLayoutSpinner != null)
+            excelLayoutSpinner.SetSelection(0);
+
         if (toolText != null)
         {
             toolText.Text = tools.Length > 0
@@ -398,8 +446,19 @@ public class MainActivity : Activity
 
         selected = tool;
 
+        bool showExcelLayout =
+            tool == "PDF" &&
+            fileNames.Count > 0 &&
+            fileNames.All(LokOfficeConverter.IsExcelDocument);
+
+        if (excelLayoutPanel != null)
+            excelLayoutPanel.Visibility = showExcelLayout
+                ? ViewStates.Visible : ViewStates.Gone;
+
         if (toolText != null)
-            toolText.Text = "Selected conversion: " + tool;
+            toolText.Text = showExcelLayout
+                ? "Selected conversion: PDF\nChoose Excel pagination below."
+                : "Selected conversion: " + tool;
 
         bool lossy = fileNames.Any(
             name => ConversionRegistry.IsLossy(name, tool));
@@ -469,16 +528,31 @@ public class MainActivity : Activity
         var names = fileNames.ToArray();
         string tool = selected;
         int imageQuality = quality;
+        bool excelSinglePageSheets =
+            tool == "PDF" &&
+            fileNames.All(LokOfficeConverter.IsExcelDocument) &&
+            excelLayoutSpinner?.SelectedItemPosition == 1;
+
+        bool usesLok = tool == "PDF" &&
+            names.Any(LokOfficeConverter.IsOfficeDocument);
 
         SetBusy(true);
         UpdateProgress(0, "Preparing conversion...");
 
         try
         {
+            if (usesLok)
+            {
+                if (progressBar != null)
+                    progressBar.Indeterminate = true;                UpdateProgress(0, "Converting...");
+
+
+                }
+
             BatchResult result = await Task.Run(() =>
                 ProcessFiles(
                     uris, names, tool, imageQuality,
-                    destination, token));
+                    destination, excelSinglePageSheets, token));
 
             stopwatch.Stop();
 
@@ -577,6 +651,11 @@ public class MainActivity : Activity
         }
         finally
         {
+
+
+            if (progressBar != null)
+                progressBar.Indeterminate = false;
+
             cts.Dispose();
             cancellation = null;
             busy = false;
@@ -617,6 +696,7 @@ public class MainActivity : Activity
         string tool,
         int imageQuality,
         AndroidUri destination,
+        bool excelSinglePageSheets,
         CancellationToken token)
     {
         var resolver = ContentResolver
@@ -652,7 +732,8 @@ public class MainActivity : Activity
                 {
                     ConversionRegistry.Convert(
                         input, output, names[0],
-                        tool, imageQuality, job);
+                        tool, imageQuality, job,
+                        this, excelSinglePageSheets, token);
                 }
 
                 token.ThrowIfCancellationRequested();
@@ -684,7 +765,8 @@ public class MainActivity : Activity
 
                         ConversionRegistry.Convert(
                             input, temp, names[i],
-                            tool, imageQuality, job);
+                            tool, imageQuality, job,
+                            this, excelSinglePageSheets, token);
                     }
                     catch (System.OperationCanceledException)
                     {
@@ -859,6 +941,9 @@ public class MainActivity : Activity
         if (seek != null)
             seek.Enabled = !value;
 
+        if (excelLayoutSpinner != null)
+            excelLayoutSpinner.Enabled = !value;
+
         if (wheelContainer != null)
             wheelContainer.Enabled = !value;
 
@@ -890,6 +975,9 @@ public class MainActivity : Activity
         base.OnDestroy();
     }
 }
+
+
+
 
 
 
